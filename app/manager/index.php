@@ -457,7 +457,7 @@ if($section === 'borrow'){
                 </a>
             </form>
         <?php else: ?>
-            <table cellpadding="5">
+            <table border = "3" cellpadding="10">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -589,7 +589,7 @@ if($section === 'borrow'){
                 </a>
             </form>
         <?php else: ?>
-            <table cellpadding="5" >
+            <table border = "3" cellpadding="10">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -698,7 +698,7 @@ if($section === 'borrow'){
         <?php endif; ?>
         <h2>Borrow Records</h2>
 
-        <table cellpadding="5">
+        <table border="3" cellpadding="10">
             <thead>
                 <tr>
                     <th>Borrow ID</th>
