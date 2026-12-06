@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 -- Email: admin@dogsighting.local
 -- Password: Admin123!
 
-INSERT IGNORE INTO users (
+INSERT INTO users (
     full_name,
     email,
     password,

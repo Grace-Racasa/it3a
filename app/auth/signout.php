@@ -1,20 +1,32 @@
-<?php
-require_once __DIR__ . '/../../config/config.php';
 
-if (isset($_SESSION['user_id'])) {
+<?php
+
+require_once '../../config/config.php';
+
+// Check if user is logged in
+if(isset($_SESSION['user_id'])){
+
+    // Record logout activity
     logActivity(
         $pdo,
         $_SESSION['user_id'],
-        $_SESSION['user_email'],
-        'logout',
-        'success'
+        'LOGOUT',
+        'users',
+        $_SESSION['user_id'],
+        'User logged out of the system'
     );
-}
-endUserSession($pdo);
 
-$_SESSION = [];
+    // Update database session
+    endUserSession($pdo);
+
+}
+
+// Destroy PHP session
+session_unset();
 session_destroy();
 
-header('Location: ' . BASE_URL . '/index.php');
+// Redirect to login
+header('Location: ' . BASE_URL . '/app/auth/login.php');
 exit;
+
 ?>

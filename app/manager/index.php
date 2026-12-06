@@ -195,7 +195,7 @@ $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </table>
 
     <p>
-        <a href="../../auth/logout.php">Logout</a>
+        <a href="../auth/signout.php">Logout</a>
     </p>
 
 </body>

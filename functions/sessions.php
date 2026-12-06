@@ -1,72 +1,100 @@
-<?php 
 
-// Start user session
-function startUserSession($pdo){
-    
-    if(!isset($_SESSION['user_id'])){
-        return false;
-    }
+<?php
 
-    $user_id = $_SESSION['user_id'];
+// CHECK ACTIVE USER SESSION
+function hasActiveUserSession($pdo, $user_id){
 
-    $stmt = $pdo->prepare("
-        INSERT INTO user_sessions(
-            user_id,
-            session_start
-        ) VALUES (
-            :user_id,
-            NOW()
-        )
-    
-    ");
+    $sql = "
+        SELECT session_id
+        FROM user_sessions
+        WHERE user_id = :user_id
+            AND logout_time IS NULL
+        LIMIT 1
+    ";
+
+    $stmt = $pdo->prepare($sql);
 
     $stmt->execute([
         ':user_id' => $user_id
+    ]);
+
+    return $stmt->fetch() !== false;
+}
+
+
+// START USER SESSION
+function startUserSession($pdo){
+
+    $user_id = $_SESSION['user_id'];
+
+    // Generate session token
+    $session_token = bin2hex(random_bytes(16));
+
+    // Store session token
+    $_SESSION['session_token'] = $session_token;
+
+    // Application query: Insert User Session
+    $sql = "
+        INSERT INTO user_sessions (
+            user_id,
+            session_token,
+            ip_address,
+            user_agent,
+            login_time
+        )
+        VALUES (
+            :user_id,
+            :session_token,
+            :ip_address,
+            :user_agent,
+            NOW()
+        )
+    ";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        ':user_id' => $user_id,
+        ':session_token' => $session_token,
+        ':ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
+        ':user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null
     ]);
 
     return $pdo->lastInsertId();
 }
+
+
+// END USER SESSION
 function endUserSession($pdo){
 
-    $session_id = $_SESSION['session_id'];
+    if(!isset($_SESSION['session_id'])){
+        return false;
+    }
 
-    $stmt = $pdo->prepare("
+    // Application query: Update User Session
+    $sql = "
         UPDATE user_sessions
         SET
-            session_end=NOW(),
-            session_duration=TIMESTAMPDIFF(
+            logout_time = NOW(),
+            session_end = NOW(),
+            session_duration = TIMESTAMPDIFF(
                 SECOND,
-                session_start,
+                login_time,
                 NOW()
             )
         WHERE session_id = :session_id
-    ");
+            AND user_id = :user_id
+            AND logout_time IS NULL
+    ";
 
-    return $stmt->execute([
-        'session_id' => $session_id
-    ]);
-
-}
-
-// Function check if user session is active
-function hasActiveSession($pdo, $user_id){
-
-    $stmt = $pdo->prepare("
-        SELECT session_id
-        FROM user_sessions
-        WHERE user_id = :user_id
-        AND session_end IS NULL
-        LIMIT 1
-    ");
+    $stmt = $pdo->prepare($sql);
 
     $stmt->execute([
-        ':user_id' => $user_id
+        ':session_id' => $_SESSION['session_id'],
+        ':user_id' => $_SESSION['user_id']
     ]);
 
-    return (bool) $stmt->fetchColumn();
+    return $stmt->rowCount() > 0;
 }
 
 ?>
-
-
-

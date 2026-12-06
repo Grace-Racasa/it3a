@@ -3,6 +3,8 @@ session_start();
 
 require_once __DIR__ . '/../functions/auth.php';
 require_once __DIR__ . '/../functions/activity.php';
+require_once __DIR__ . '/../functions/sessions.php';
+require_once __DIR__ . '/../functions/auth.php';
 
 define('BASE_URL','http://localhost/it3a'); // Change this if your project folder has a different name.
 
