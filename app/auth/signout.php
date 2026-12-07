@@ -22,7 +22,7 @@ if(isset($_SESSION['user_id'])){
 }
 
 // Destroy PHP session
-session_unset();
+
 session_destroy();
 
 // Redirect to login

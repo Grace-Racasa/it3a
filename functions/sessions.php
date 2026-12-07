@@ -65,13 +65,12 @@ function startUserSession($pdo){
 
 
 // END USER SESSION
-function endUserSession($pdo){
+function endUserSession($pdo) {
 
-    if(!isset($_SESSION['session_id'])){
-        return false;
+    if (!isset($_SESSION['session_record_id'])) {
+        die('Error: Session record ID is missing.');
     }
 
-    // Application query: Update User Session
     $sql = "
         UPDATE user_sessions
         SET
@@ -82,19 +81,12 @@ function endUserSession($pdo){
                 login_time,
                 NOW()
             )
-        WHERE session_id = :session_id
-            AND user_id = :user_id
-            AND logout_time IS NULL
+        WHERE session_id = ?
     ";
 
     $stmt = $pdo->prepare($sql);
 
     $stmt->execute([
-        ':session_id' => $_SESSION['session_id'],
-        ':user_id' => $_SESSION['user_id']
+        $_SESSION['session_record_id']
     ]);
-
-    return $stmt->rowCount() > 0;
 }
-
-?>
