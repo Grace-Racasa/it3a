@@ -1,68 +1,51 @@
-CREATE TABLE IF NOT EXISTS activity_logs(
-    activity_log_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id VARCHAR(255),
-    user_email VARCHAR(255),
-    activity_log_action VARCHAR(50) NOT NULL,
-    activity_log_status ENUM('success', 'failed') DEFAULT 'SUCCESS',
+-- CREATE DATABASE IF NOT EXISTS dog_sighting_db
+-- CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE dog_sighting_db;
+-- sighting and location  details only 
+-- importanti ang transactions
 
-    -- Client Parameters
-    activity_log_ip_address VARCHAR(45),
-    activity_log_user_agent VARCHAR(255),
-
-    -- Timestamp
-    activity_log_created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- Table #3 users table
-CREATE TABLE IF NOT EXISTS users(
-
-    -- Primary key for users table
+-- 1. USERS TABLE
+CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
-    -- Initial user details
-    user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_username VARCHAR(255) UNIQUE NOT NULL,
-    user_password VARCHAR(255) NOT NULL,
-    user_role ENUM('admin', 'manager','user') DEFAULT 'user',
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin','staff','reporter') NOT NULL DEFAULT 'reporter',
+    account_status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
-    -- User created Timestamp default not null
-    user_created_at TIMESTAMP 
-        DEFAULT CURRENT_TIMESTAMP,
-    
-    -- User updated Timestamp
-    user_updated_at TIMESTAMP 
-        DEFAULT CURRENT_TIMESTAMP 
-        ON UPDATE CURRENT_TIMESTAMP
-    
 );
 
-  -- Insert statements for users table
+-- 2. LOCATIONS TABLE
+CREATE TABLE IF NOT EXISTS locations (
+    location_id INT AUTO_INCREMENT PRIMARY KEY,
+    location_name VARCHAR(150) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
-
-  INSERT INTO users
-(
-    user_email,
-    user_username,
-    user_password,
-    user_role
-)
-VALUES
-(
-    'admin@example.com',
-    'admin',
-    '$2y$10$HNfhClczEWBxcFuJwP53iu2Y75Tba7IEtmX8vX.1tp0dZ5EVt9CbO',
-    'admin'
-),
-(
-    'manager@example.com',
-    'manager',
-    '$2y$10$HNfhClczEWBxcFuJwP53iu2Y75Tba7IEtmX8vX.1tp0dZ5EVt9CbO',
-    'manager'
-),
-(
-    'user@example.com',
-    'user',
-    '$2y$10$HNfhClczEWBxcFuJwP53iu2Y75Tba7IEtmX8vX.1tp0dZ5EVt9CbO',
-    'user'
 );
 
+-- 3. SIGHTINGS TABLE
+CREATE TABLE IF NOT EXISTS sightings (
+    sighting_id INT AUTO_INCREMENT PRIMARY KEY,
+    reporter_id INT NOT NULL,
+    location_id INT NOT NULL,
+    dog_description TEXT NOT NULL,
+    number_of_dogs INT NOT NULL DEFAULT 1,
+    sighting_date DATETIME NOT NULL,
+    status ENUM('Pending','Verified','Investigating','Resolved','Rejected')
+        NOT NULL DEFAULT 'Pending',
+    reviewed_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
 
+    FOREIGN KEY (reporter_id)
+        REFERENCES users(user_id),
+
+    FOREIGN KEY (location_id)
+        REFERENCES locations(location_id),
+
+    FOREIGN KEY (reviewed_by)
+        REFERENCES users(user_id)
+        ON DELETE SET NULL
+);
