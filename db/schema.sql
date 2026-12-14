@@ -49,3 +49,10 @@ CREATE TABLE IF NOT EXISTS sightings (
         REFERENCES users(user_id)
         ON DELETE SET NULL
 );
+
+ALTER TABLE users
+    ADD COLUMN user_google_id     VARCHAR(255) UNIQUE NULL AFTER password,
+    ADD COLUMN user_auth_provider ENUM('local','google') NOT NULL DEFAULT 'local' AFTER role,
+    ADD COLUMN user_avatar_url    VARCHAR(255) NULL AFTER user_auth_provider;
+
+ALTER TABLE users MODIFY password VARCHAR(255) NULL;
